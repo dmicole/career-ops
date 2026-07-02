@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resale Price Calculator</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e0e0e0;
+    --accent: #1f6f43;
+    --accent-bg: #e8f5ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --fg: #e8e8e8;
+      --muted: #9a9a9a;
+      --border: #2c2f36;
+      --accent: #4fd18b;
+      --accent-bg: #16311f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1.25rem 3rem;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.45;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .subtitle { color: var(--muted); margin-top: 0; margin-bottom: 1.5rem; }
+  .notice {
+    background: var(--accent-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  fieldset {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  legend { padding: 0 0.4rem; font-weight: 600; }
+  label { display: block; margin-top: 0.75rem; font-size: 0.92rem; }
+  input, select {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 1rem;
+  }
+  .row { display: flex; gap: 1rem; }
+  .row > div { flex: 1; }
+  .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
+  .checkbox-row input { width: auto; margin: 0; }
+  .checkbox-row label { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  tr.best { background: var(--accent-bg); }
+  tr.best td:first-child { font-weight: 700; color: var(--accent); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { font-size: 0.78rem; color: var(--muted); }
+  details { margin-top: 1.5rem; font-size: 0.88rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  .sources { margin-top: 0.5rem; }
+  .sources li { margin-bottom: 0.4rem; }
+  .sources a { color: var(--accent); }
+  footer { margin-top: 2rem; font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Resale Price Calculator</h1>
+<p class="subtitle">Compare what you actually keep after fees across resale platforms — so you list where it nets you the most.</p>
+
+<div class="notice">
+  <strong>This tool does not know your item's price.</strong> It only computes fees on a price
+  <em>you</em> supply. To find a realistic price, search each platform's sold/completed listings
+  for the same or similar items (eBay "Sold" filter, StockX/GOAT price charts, Poshmark/Depop search)
+  before you plug a number in here — then compare the net payout below.
+</div>
+
+<fieldset>
+  <legend>Your item</legend>
+
+  <label for="category">Item category (picks which platforms to compare)</label>
+  <select id="category"></select>
+
+  <div class="row">
+    <div>
+      <label for="price">Expected sale price ($)</label>
+      <input type="number" id="price" min="0" step="0.01" placeholder="e.g. 85">
+    </div>
+    <div>
+      <label for="shipCost">Your cost to ship it yourself ($, if applicable)</label>
+      <input type="number" id="shipCost" min="0" step="0.01" value="0">
+    </div>
+  </div>
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="local">
+    <label for="local">Selling locally / in person on Facebook &amp; OfferUp (skips their shipping fee)</label>
+  </div>
+</fieldset>
+
+<table id="results" hidden>
+  <thead>
+    <tr>
+      <th>Platform</th>
+      <th class="num">Fees</th>
+      <th class="num">Other costs</th>
+      <th class="num">You net</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<details>
+  <summary>Sources &amp; assumptions</summary>
+  <p>Fee data verified via web search on <strong id="verifiedAt"></strong>. Platforms change fees
+  often — click through to confirm before a real listing. Numbers assume each platform's
+  <em>standard/default</em> seller tier; store subscriptions, seller levels, and promos can lower them.</p>
+  <ul class="sources" id="sourceList"></ul>
+</details>
+
+<footer>Part of the <code>resale-calculator</code> tool — a standalone utility, unrelated to the career-ops job-search system in this repo.</footer>
+
+<script type="module">
+  import { computeAll } from "./calc.mjs";
+
+  const categoryLabels = {
+    general: "General / anything",
+    clothing_fashion: "Clothing & fashion",
+    sneakers_streetwear: "Sneakers & streetwear",
+    electronics: "Electronics",
+    designer_luxury: "Designer & luxury",
+    everything: "Compare every platform",
+  };
+
+  const feesData = await fetch("./fees.json").then((r) => r.json());
+
+  const categorySelect = document.getElementById("category");
+  for (const [key, label] of Object.entries(feesData.categoryPresets)) {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = categoryLabels[key] || key;
+    categorySelect.appendChild(opt);
+  }
+  categorySelect.value = "everything";
+
+  document.getElementById("verifiedAt").textContent = feesData.verifiedAt;
+  const sourceList = document.getElementById("sourceList");
+  for (const p of feesData.platforms) {
+    const li = document.createElement("li");
+    const links = p.sources.map((u) => `<a href="${u}" target="_blank" rel="noopener">source</a>`).join(", ");
+    li.innerHTML = `<strong>${p.name}:</strong> ${p.summary} (${links})`;
+    sourceList.appendChild(li);
+  }
+
+  const priceInput = document.getElementById("price");
+  const shipCostInput = document.getElementById("shipCost");
+  const localCheckbox = document.getElementById("local");
+  const resultsTable = document.getElementById("results");
+  const resultsBody = resultsTable.querySelector("tbody");
+
+  function render() {
+    const price = Number(priceInput.value);
+    if (!price || price <= 0) {
+      resultsTable.hidden = true;
+      return;
+    }
+    const platformIds = feesData.categoryPresets[categorySelect.value];
+    const opts = {
+      shipCost: Number(shipCostInput.value) || 0,
+      shipped: !localCheckbox.checked,
+    };
+    const results = computeAll(feesData, price, platformIds, opts);
+
+    resultsBody.innerHTML = "";
+    results.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      if (i === 0) tr.className = "best";
+      tr.innerHTML = `
+        <td>${r.name}${r.note ? `<div class="note">${r.note}</div>` : ""}</td>
+        <td class="num">$${r.fee.toFixed(2)}</td>
+        <td class="num">$${r.otherCosts.toFixed(2)}</td>
+        <td class="num">$${r.net.toFixed(2)}</td>
+      `;
+      resultsBody.appendChild(tr);
+    });
+    resultsTable.hidden = false;
+  }
+
+  [priceInput, shipCostInput, localCheckbox, categorySelect].forEach((el) =>
+    el.addEventListener("input", render)
+  );
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+{
+  "_readme": "Fee data verified via live web search on 2026-07-01. Platforms change fees often — before relying on this for a real listing, check the 'sources' URL for that platform. Numbers use each platform's *standard/default* seller tier; discounts (store subscriptions, seller levels, promos) can lower them.",
+  "verifiedAt": "2026-07-01",
+  "platforms": [
+    {
+      "id": "ebay",
+      "name": "eBay",
+      "kind": "shipped",
+      "summary": "13.6% of total sale (item + shipping + tax) + $0.40/order ($0.30 if sale ≤ $10). Basic Store subscription drops the rate to 9.35%. Category can shift this from 2.5% to 15.3%.",
+      "percent": 13.6,
+      "percentWithStore": 9.35,
+      "perOrderFee": 0.40,
+      "perOrderFeeUnderThreshold": { "maxPrice": 10, "fee": 0.30 },
+      "sellerHandlesShipping": true,
+      "sources": [
+        "https://www.ebay.com/help/selling/fees-credits-invoices/frais-pour-les-vendeurs-particuliers?id=4822",
+        "https://taxomate.com/blog/ebay-seller-fees"
+      ]
+    },
+    {
+      "id": "poshmark",
+      "name": "Poshmark",
+      "kind": "shipped",
+      "summary": "Flat $2.95 on sales under $15; 20% commission on sales $15+. Includes a prepaid shipping label — no extra shipping cost to you.",
+      "flatFeeUnder15": 2.95,
+      "percentAt15Plus": 20,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://support.poshmark.com/s/article/297755057?language=en_US"
+      ]
+    },
+    {
+      "id": "mercari",
+      "name": "Mercari",
+      "kind": "shipped",
+      "summary": "Flat 10% of total sale price (includes buyer-paid shipping). No separate payment-processing fee as of 2026.",
+      "percent": 10,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://www.mercari.com/us/help_center/article/169/"
+      ]
+    },
+    {
+      "id": "stockx",
+      "name": "StockX",
+      "kind": "shipped",
+      "summary": "Transaction fee 8–9.5% (drops as your Seller Level rises) + flat 3% payment processing, plus a seller shipping fee to StockX's authentication center (~$5 standard as of March 2026). Best for sneakers/streetwear/collectibles that benefit from authentication.",
+      "transactionPercentByLevel": { "new": 9.5, "level2": 9, "level3": 8.5, "level4Plus": 8 },
+      "processingPercent": 3,
+      "shippingToAuthCenterFee": 5,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://stockx.com/help/articles/what-are-stockxs-fees-for-sellers",
+        "https://stockx.com/news/stockx-seller-program/"
+      ]
+    },
+    {
+      "id": "depop",
+      "name": "Depop",
+      "kind": "shipped",
+      "summary": "0% selling commission for US sellers (removed July 2024) + 3.3% + $0.45 payment processing.",
+      "percent": 3.3,
+      "flatProcessingFee": 0.45,
+      "sellerHandlesShipping": true,
+      "sources": [
+        "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"
+      ]
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook Marketplace",
+      "kind": "local_or_shipped",
+      "summary": "$0 fee on local pickup. For shipped sales, sources disagree on the rate (5% vs. 10% of the buyer-paid total) — confirm the exact number at checkout before listing.",
+      "localPercent": 0,
+      "shippedPercentLow": 5,
+      "shippedPercentHigh": 10,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://www.voolist.com/blog/facebook-marketplace-fees-2026",
+        "https://www.facebook.com/business/help/1314349509894768"
+      ]
+    },
+    {
+      "id": "goat",
+      "name": "GOAT",
+      "kind": "shipped",
+      "summary": "Commission 9.5% at seller rating 90+ (rises to 15/20/25% at lower ratings) + a flat seller fee ($5–$30, region-dependent; using $5 as the common US default) + optional 2.9% cash-out fee on PayPal/ACH payout.",
+      "commissionPercentByRating": { "90plus": 9.5, "70to89": 15, "50to69": 20, "under50": 25 },
+      "flatSellerFee": 5,
+      "cashoutPercent": 2.9,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://www.goat.com/fees",
+        "https://support.goat.com/hc/en-us/articles/115004770888-What-are-the-commissions-for-selling-on-GOAT"
+      ]
+    },
+    {
+      "id": "offerup",
+      "name": "OfferUp",
+      "kind": "local_or_shipped",
+      "summary": "$0 fee on local pickup (cash, in person). Shipped sales: 12.9% of item price (min $1.99).",
+      "localPercent": 0,
+      "shippedPercent": 12.9,
+      "shippedMinFee": 1.99,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://help.offerup.com/hc/en-us/articles/24723943166740-How-shipping-works-for-sellers"
+      ]
+    },
+    {
+      "id": "grailed",
+      "name": "Grailed",
+      "kind": "shipped",
+      "summary": "9% commission on sales ≥$120, or 6% (min $1.99) under $120, + 3.49% + $0.49 payment processing (domestic, Stripe-onboarded seller).",
+      "commissionPercentHigh": 9,
+      "commissionThreshold": 120,
+      "commissionPercentLow": 6,
+      "commissionMinFeeLow": 1.99,
+      "processingPercent": 3.49,
+      "processingFlatFee": 0.49,
+      "sellerHandlesShipping": true,
+      "sources": [
+        "https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees"
+      ]
+    },
+    {
+      "id": "vinted",
+      "name": "Vinted",
+      "kind": "shipped",
+      "summary": "$0 seller fee — no commission, no listing fee, no processing fee. The buyer pays a separate Buyer Protection fee that does not come out of your payout.",
+      "percent": 0,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://www.vinted.com/help/342-buyer-protection-fee-on-vinted"
+      ]
+    },
+    {
+      "id": "local_cash",
+      "name": "Craigslist / Cash, local",
+      "kind": "local",
+      "summary": "$0 platform fee, no shipping. You keep 100% of whatever you negotiate in person.",
+      "percent": 0,
+      "sellerHandlesShipping": false,
+      "sources": [
+        "https://www.craigslist.org/about/help/posting_fees"
+      ]
+    }
+  ],
+  "categoryPresets": {
+    "general": ["ebay", "facebook", "offerup", "local_cash", "mercari"],
+    "clothing_fashion": ["poshmark", "depop", "vinted", "mercari", "ebay", "facebook"],
+    "sneakers_streetwear": ["stockx", "goat", "grailed", "ebay", "facebook", "offerup"],
+    "electronics": ["ebay", "facebook", "offerup", "local_cash", "mercari"],
+    "designer_luxury": ["grailed", "ebay", "poshmark", "facebook"],
+    "everything": ["ebay", "poshmark", "mercari", "stockx", "depop", "facebook", "goat", "offerup", "grailed", "vinted", "local_cash"]
+  }
+}
